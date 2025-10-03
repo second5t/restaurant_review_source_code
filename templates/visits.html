@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>My Restaurant Visits</h2>
+    {% if visits %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Restaurant</th>
+                    <th>Visit Date</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for visit in visits %}
+                    <tr>
+                        <td>
+                            <strong><a href="{{ url_for('restaurant_detail', restaurant_id=visit.restaurant_id) }}">{{ visit.restaurant_name }}</a></strong><br>
+                            <small>{{ visit.address }}</small>
+                        </td>
+                        <td>{{ visit.visit_date }}</td>
+                        <td>{{ visit.notes or '-' }}</td>
+                        <td><a href="{{ url_for('restaurant_detail', restaurant_id=visit.restaurant_id) }}" class="btn">View Restaurant</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You haven't logged any visits yet. <a href="{{ url_for('index') }}">Browse restaurants</a> to get started!</p>
+    {% endif %}
+</div>
+{% endblock %}

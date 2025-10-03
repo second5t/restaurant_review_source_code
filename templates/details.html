@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ restaurant.name }}</h2>
+    <p><strong>Cuisine:</strong> {{ restaurant.cuisine_type }}</p>
+    <p><strong>Address:</strong> {{ restaurant.address }}</p>
+    {% if restaurant.phone %}<p><strong>Phone:</strong> {{ restaurant.phone }}</p>{% endif %}
+    <p><strong>Description:</strong> {{ restaurant.description }}</p>
+    
+    {% if avg_rating > 0 %}
+        <div style="margin-top: 1rem;">
+            <span class="stars">
+                {% for i in range(1, 6) %}
+                    {% if i <= avg_rating %}★{% else %}☆{% endif %}
+                {% endfor %}
+            </span>
+            <span>({{ "%.1f"|format(avg_rating) }} average rating)</span>
+        </div>
+    {% endif %}
+</div>
+
+{% if session.user_id %}
+    <div class="card">
+        <h3>{% if user_review %}Update Your Review{% else %}Add a Review{% endif %}</h3>
+        <form method="POST" action="{% if user_review %}{{ url_for('update_review', restaurant_id=restaurant.id) }}{% else %}{{ url_for('add_review', restaurant_id=restaurant.id) }}{% endif %}">
+            <div class="form-group">
+                <label>Rating:</label>
+                <div class="rating-input">
+                    {% for i in range(1, 6) %}
+                        <input type="radio" id="rating{{ i }}" name="rating" value="{{ i }}" {% if user_review and user_review.rating == i %}checked{% endif %} required>
+                        <label for="rating{{ i }}">{{ i }} ⭐</label>
+                    {% endfor %}
+                </div>
+                {% if error %}
+                {{ error | safe }}
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="review_text">Review:</label>
+                <textarea id="review_text" name="review_text" rows="4">{% if user_review %}{{ user_review.review_text }}{% endif %}</textarea>
+            </div>
+            <button type="submit" class="btn">{% if user_review %}Update Review{% else %}Submit Review{% endif %}</button>
+        </form>
+    </div>
+    
+    <div class="card">
+        <h3>Log a Visit</h3>
+        <form method="POST" action="{{ url_for('add_visit', restaurant_id=restaurant.id) }}">
+            <div class="form-group">
+                <label for="visit_date">Visit Date:</label>
+                <input type="date" id="visit_date" name="visit_date" required>
+            </div>
+            <div class="form-group">
+                <label for="notes">Notes (optional):</label>
+                <textarea id="notes" name="notes" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn">Log Visit</button>
+        </form>
+    </div>
+    
+    {% if user_visits %}
+        <div class="card">
+            <h3>Your Visits</h3>
+            <ul>
+                {% for visit in user_visits %}
+                    <li>{{ visit.visit_date }}{% if visit.notes %} - {{ visit.notes }}{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+{% endif %}
+
+<div class="card">
+    <h3>Reviews ({{ reviews|length }})</h3>
+    {% for review in reviews %}
+        <div style="border-bottom: 1px solid #eee; padding: 1rem 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <strong>{{ review.username }}</strong>
+                <span class="stars">
+                    {% for i in range(1, 6) %}
+                        {% if i <= review.rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            {% if review.review_text %}<p>{{ review.review_text }}</p>{% endif %}
+            <small style="color: #666;">{{ review.created_at }}</small>
+        </div>
+    {% else %}
+        <p>No reviews yet. Be the first to review!</p>
+    {% endfor %}
+</div>
+{% endblock %}

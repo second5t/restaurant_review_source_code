@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Featured Restaurants</h2>
+<div class="restaurant-grid">
+    {% for restaurant in restaurants %}
+        <div class="card">
+            <h3><a href="{{ url_for('restaurant_detail', restaurant_id=restaurant.id) }}" style="text-decoration: none; color: inherit;">{{ restaurant.name }}</a></h3>
+            <p><strong>{{ restaurant.cuisine_type }}</strong> • {{ restaurant.address }}</p>
+            <p>{{ restaurant.description }}</p>
+            <div style="margin-top: 1rem;">
+                <span class="stars">
+                    {% set rating = restaurant.avg_rating %}
+                    {% for i in range(1, 6) %}
+                        {% if i <= rating %}★{% else %}☆{% endif %}
+                    {% endfor %}
+                </span>
+                <span>({{ "%.1f"|format(restaurant.avg_rating) }} avg, {{ restaurant.review_count }} reviews)</span>
+            </div>
+            <a href="{{ url_for('restaurant_detail', restaurant_id=restaurant.id) }}" class="btn" style="margin-top: 1rem;">View Details</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
